@@ -1,0 +1,245 @@
+
+{
+  "categories": [
+    {
+      "id": "notebooks",
+      "name": "Notebooks Corporativos",
+      "description": "TI e Hardware",
+      "icon": "laptop",
+      "iconUrl": "",
+      "defaultPairwiseMatrix": [
+        [1.0, 1.0, 1.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0, 1.0, 1.0]
+      ],
+      "criteria": [
+        {
+          "id": "c1",
+          "name": "Desempenho (CPU/RAM)",
+          "type": "BENEFIT",
+          "unit": "pontos"
+        },
+        {
+          "id": "c2",
+          "name": "Preço de aquisição",
+          "type": "COST",
+          "unit": "R$"
+        },
+        {
+          "id": "c3",
+          "name": "Autonomia de bateria",
+          "type": "BENEFIT",
+          "unit": "h"
+        },
+        {
+          "id": "c4",
+          "name": "Peso / portabilidade",
+          "type": "COST",
+          "unit": "kg"
+        },
+        {
+          "id": "c5",
+          "name": "Qualidade de construção",
+          "type": "BENEFIT",
+          "unit": "nota"
+        }
+      ],
+      "products": [
+        {
+          "id": "macbook-pro-14",
+          "name": "MacBook Pro 14",
+          "manufacturer": "Apple",
+          "model": "MacBook Pro 14",
+          "profile": "Workstation",
+          "description": "Notebook de alto desempenho.",
+          "specs": "Desempenho: 15000 pontos; bateria: 18 h; peso: 1,6 kg.",
+          "imageUrl": "",
+          "categoryId": "notebooks",
+          "values": {
+            "c1": 15000,
+            "c2": 15999,
+            "c3": 18,
+            "c4": 1.6,
+            "c5": 9.5
+          }
+        },
+        {
+          "id": "thinkpad-x1-carbon",
+          "name": "ThinkPad X1 Carbon",
+          "manufacturer": "Lenovo",
+          "model": "X1 Carbon",
+          "profile": "Ultrabook",
+          "description": "Notebook corporativo leve.",
+          "specs": "Desempenho: 12000 pontos; bateria: 15 h; peso: 1,1 kg.",
+          "imageUrl": "",
+          "categoryId": "notebooks",
+          "values": {
+            "c1": 12000,
+            "c2": 10999,
+            "c3": 15,
+            "c4": 1.1,
+            "c5": 9.0
+          }
+        },
+        {
+          "id": "inspiron-14",
+          "name": "Inspiron 14",
+          "manufacturer": "Dell",
+          "model": "Inspiron 14",
+          "profile": "Intermediário",
+          "description": "Notebook para atividades cotidianas.",
+          "specs": "Desempenho: 8500 pontos; bateria: 9 h; peso: 1,5 kg.",
+          "imageUrl": "",
+          "categoryId": "notebooks",
+          "values": {
+            "c1": 8500,
+            "c2": 4299,
+            "c3": 9,
+            "c4": 1.5,
+            "c5": 7.5
+          }
+        },
+        {
+          "id": "thinkpad-t14",
+          "name": "ThinkPad T14",
+          "manufacturer": "Lenovo",
+          "model": "T14",
+          "profile": "Robusto",
+          "description": "Notebook voltado ao uso corporativo.",
+          "specs": "Desempenho: 10500 pontos; bateria: 12 h; peso: 1,4 kg.",
+          "imageUrl": "",
+          "categoryId": "notebooks",
+          "values": {
+            "c1": 10500,
+            "c2": 7999,
+            "c3": 12,
+            "c4": 1.4,
+            "c5": 9.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "smartphones",
+      "name": "Smartphones Premium",
+      "description": "Tecnologia e Consumo",
+      "icon": "smartphone",
+      "iconUrl": "",
+      "defaultPairwiseMatrix": [
+        [1.0, 1.0, 1.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0, 1.0, 1.0]
+      ],
+      "criteria": [
+        {
+          "id": "c1",
+          "name": "Desempenho (Geekbench)",
+          "type": "BENEFIT",
+          "unit": "pontos"
+        },
+        {
+          "id": "c2",
+          "name": "Preço de venda",
+          "type": "COST",
+          "unit": "R$"
+        },
+        {
+          "id": "c3",
+          "name": "Qualidade de câmeras",
+          "type": "BENEFIT",
+          "unit": "nota"
+        },
+        {
+          "id": "c4",
+          "name": "Autonomia de bateria",
+          "type": "BENEFIT",
+          "unit": "mAh"
+        },
+        {
+          "id": "c5",
+          "name": "Armazenamento interno",
+          "type": "BENEFIT",
+          "unit": "GB"
+        }
+      ],
+      "products": [
+        {
+          "id": "galaxy-s26-ultra",
+          "name": "Galaxy S26 Ultra",
+          "manufacturer": "Samsung",
+          "model": "S26 Ultra",
+          "profile": "Flagship",
+          "description": "Smartphone de alto desempenho.",
+          "specs": "Desempenho: 10000 pontos; bateria: 5000 mAh; armazenamento: 512 GB.",
+          "imageUrl": "",
+          "categoryId": "smartphones",
+          "values": {
+            "c1": 10000,
+            "c2": 8999,
+            "c3": 9.5,
+            "c4": 5000,
+            "c5": 512
+          }
+        },
+        {
+          "id": "iphone-17-pro",
+          "name": "iPhone 17 Pro",
+          "manufacturer": "Apple",
+          "model": "17 Pro",
+          "profile": "Foco em câmera",
+          "description": "Smartphone voltado à fotografia.",
+          "specs": "Desempenho: 9500 pontos; bateria: 4200 mAh; armazenamento: 256 GB.",
+          "imageUrl": "",
+          "categoryId": "smartphones",
+          "values": {
+            "c1": 9500,
+            "c2": 9999,
+            "c3": 9.8,
+            "c4": 4200,
+            "c5": 256
+          }
+        },
+        {
+          "id": "galaxy-a56",
+          "name": "Galaxy A56",
+          "manufacturer": "Samsung",
+          "model": "A56",
+          "profile": "Custo-benefício",
+          "description": "Smartphone intermediário.",
+          "specs": "Desempenho: 4200 pontos; bateria: 5000 mAh; armazenamento: 256 GB.",
+          "imageUrl": "",
+          "categoryId": "smartphones",
+          "values": {
+            "c1": 4200,
+            "c2": 2299,
+            "c3": 7.8,
+            "c4": 5000,
+            "c5": 256
+          }
+        },
+        {
+          "id": "moto-g-power",
+          "name": "Moto G Power",
+          "manufacturer": "Motorola",
+          "model": "Moto G Power",
+          "profile": "Bateria",
+          "description": "Smartphone com foco em bateria.",
+          "specs": "Desempenho: 3500 pontos; bateria: 6000 mAh; armazenamento: 128 GB.",
+          "imageUrl": "",
+          "categoryId": "smartphones",
+          "values": {
+            "c1": 3500,
+            "c2": 1599,
+            "c3": 7.0,
+            "c4": 6000,
+            "c5": 128
+          }
+        }
+      ]
+    }
+  ]
+}
