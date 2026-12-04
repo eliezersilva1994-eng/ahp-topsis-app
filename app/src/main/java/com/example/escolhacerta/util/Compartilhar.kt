@@ -1,22 +1,17 @@
-package br.ufu.escolhacerta.util
+package com.example.escolhacerta.util
 
 import android.content.Context
 import android.content.Intent
-import br.ufu.escolhacerta.model.DecisionResult
-import br.ufu.escolhacerta.model.Evaluation
+import com.example.escolhacerta.model.DecisionResult
+import com.example.escolhacerta.model.Evaluation
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 private val ptBR: Locale = Locale.forLanguageTag("pt-BR")
 
-fun Double.formatarBR(casas: Int = 2): String = String.format(ptBR, "%.${casas}f", this)
-
-fun nomeCategoria(categoryId: String): String = when (categoryId) {
-    "notebooks" -> "Notebooks"
-    "smartphones" -> "Smartphones"
-    else -> categoryId.replaceFirstChar { it.uppercase() }
-}
+fun Double.formatarBR(casas: Int = 2): String =
+    if (isFinite()) String.format(ptBR, "%.${casas}f", this) else "–"
 
 /** Texto do ranking, pronto para WhatsApp/e-mail. */
 fun textoDoRanking(
@@ -26,11 +21,12 @@ fun textoDoRanking(
     quando: Long = System.currentTimeMillis()
 ): String {
     val data = SimpleDateFormat("dd/MM/yyyy 'às' HH:mm", ptBR).format(Date(quando))
-    val linhas = ranking.sortedBy { it.rankPosition }.joinToString("\n") { r ->
+    val ordenado = ranking.sortedBy { it.rankPosition }
+    val linhas = ordenado.joinToString("\n") { r ->
         val trofeu = if (r.rankPosition == 1) " 🏆" else ""
         "${r.rankPosition}º ${r.product.name} (${r.product.manufacturer}) – CCi ${r.closenessCoefficient.formatarBR()}$trofeu"
     }
-    val vencedor = ranking.minByOrNull { it.rankPosition }?.product?.name ?: "-"
+    val vencedor = ordenado.firstOrNull()?.product?.name ?: "-"
     return buildString {
         appendLine("Escolha Certa – resultado AHP-TOPSIS")
         appendLine("Categoria: $categoria")
@@ -57,11 +53,14 @@ fun compartilharTexto(context: Context, texto: String) {
 fun compartilharAvaliacao(context: Context, avaliacao: Evaluation) {
     compartilharTexto(
         context,
-        textoDoRanking(nomeCategoria(avaliacao.categoryId), avaliacao.ranking, avaliacao.cr, avaliacao.timestamp)
+        textoDoRanking(avaliacao.category.name, avaliacao.ranking, avaliacao.cr, avaliacao.createdAt)
     )
 }
 
-/** Usado na tela de Ranking (Kamylla): compartilharRanking(context, "Notebooks", resultado, ahp.cr) */
+/**
+ * Para a tela de Ranking (Kamylla), se ela quiser o botão:
+ *   compartilharRanking(context, state.category?.name.orEmpty(), state.ranking, state.consistencyRatio)
+ */
 fun compartilharRanking(context: Context, categoria: String, ranking: List<DecisionResult>, cr: Double) {
     compartilharTexto(context, textoDoRanking(categoria, ranking, cr))
 }

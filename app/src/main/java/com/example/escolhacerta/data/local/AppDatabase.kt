@@ -1,15 +1,12 @@
-package br.ufu.escolhacerta.data.local
+package com.example.escolhacerta.data.local
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.TypeConverters
-import br.ufu.escolhacerta.model.Evaluation
 
 /** Banco local (SQLite via Room). Arquivo no aparelho: escolha_certa.db */
-@Database(entities = [Evaluation::class], version = 1, exportSchema = false)
-@TypeConverters(Converters::class)
+@Database(entities = [EvaluationEntity::class], version = 1, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun evaluationDao(): EvaluationDao

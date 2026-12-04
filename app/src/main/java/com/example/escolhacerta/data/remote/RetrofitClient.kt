@@ -1,4 +1,4 @@
-package br.ufu.escolhacerta.data.remote
+package com.example.escolhacerta.data.remote
 
 import android.util.Log
 import okhttp3.Interceptor
@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Cria o Retrofit uma única vez (object = singleton).
- * No Logcat, filtre pela tag "EscolhaCerta-API" para ver a requisição e a resposta.
+ * No Logcat, filtre pela tag "EscolhaCerta" para ver a requisição e a resposta.
  */
 object RetrofitClient {
 

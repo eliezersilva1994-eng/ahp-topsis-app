@@ -1,4 +1,4 @@
-package br.ufu.escolhacerta.ui.ajustes
+package com.example.escolhacerta.ui.ajustes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,21 +16,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.HelpOutline
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -49,24 +39,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import br.ufu.escolhacerta.viewmodel.AjustesUiState
-import br.ufu.escolhacerta.viewmodel.AjustesViewModel
+import androidx.compose.ui.unit.sp
+import com.example.escolhacerta.viewmodel.AjustesUiState
+import com.example.escolhacerta.viewmodel.AjustesViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.example.escolhacerta.ui.theme.Error as CorErro
 
-private val VinhoInconsistente = Color(0xFF9E2A2B)
-
-/** Tela 13 – Ajustes. Ligue no NavHost na rota "settings". */
+/** Tela 13 – Ajustes (rota Routes.SETTINGS). */
 @Composable
 fun AjustesScreen(
     viewModel: AjustesViewModel,
-    onComoFunciona: () -> Unit,
-    modifier: Modifier = Modifier
+    onBack: () -> Unit,
+    onComoFunciona: () -> Unit
 ) {
     val estado by viewModel.uiState.collectAsState()
     val snackbar = remember { SnackbarHostState() }
@@ -78,21 +68,27 @@ fun AjustesScreen(
         }
     }
 
-    Box(modifier.fillMaxSize()) {
-        AjustesConteudo(
-            estado = estado,
-            onTema = viewModel::alternarTema,
-            onAtualizarCatalogo = viewModel::atualizarCatalogo,
-            onLimparHistorico = viewModel::limparHistorico,
-            onComoFunciona = onComoFunciona
-        )
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbar) }
+    ) { padding ->
+        Box(Modifier.padding(padding)) {
+            AjustesConteudo(
+                estado = estado,
+                onBack = onBack,
+                onTema = viewModel::alternarTema,
+                onAtualizarCatalogo = viewModel::atualizarCatalogo,
+                onLimparHistorico = viewModel::limparHistorico,
+                onComoFunciona = onComoFunciona
+            )
+        }
     }
 }
 
 @Composable
 fun AjustesConteudo(
     estado: AjustesUiState,
+    onBack: () -> Unit,
     onTema: (Boolean) -> Unit,
     onAtualizarCatalogo: () -> Unit,
     onLimparHistorico: () -> Unit,
@@ -103,19 +99,19 @@ fun AjustesConteudo(
     Column(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 32.dp)
+            .padding(20.dp)
     ) {
+        TextButton(onClick = onBack) { Text("← Voltar") }
+
         Text(
             "Ajustes",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground
         )
 
         Secao("PREFERÊNCIAS") {
-            Linha(Icons.Outlined.DarkMode, "Tema escuro", onClick = { onTema(!estado.temaEscuro) }) {
+            Linha("🌙", "Tema escuro", onClick = { onTema(!estado.temaEscuro) }) {
                 Switch(
                     checked = estado.temaEscuro,
                     onCheckedChange = onTema,
@@ -123,20 +119,18 @@ fun AjustesConteudo(
                 )
             }
             Divisor()
-            Linha(Icons.Outlined.Language, "Idioma") { ValorComSeta("Português") }
+            Linha("🌐", "Idioma") { Valor("Português") }
         }
 
         Secao("CÁLCULO") {
-            Linha(Icons.Outlined.Calculate, "Método de pesos (AHP)") { ValorComSeta("Normalização") }
+            Linha("⚖️", "Método de pesos (AHP)") { Valor("Normalização") }
             Divisor()
-            Linha(Icons.Outlined.Check, "Limite de consistência") {
-                Text("RC ≤ 0,10", color = MaterialTheme.colorScheme.secondary)
-            }
+            Linha("✓", "Limite de consistência") { Valor("RC ≤ 0,10") }
         }
 
         Secao("DADOS") {
             Linha(
-                Icons.Outlined.Refresh,
+                "↻",
                 "Atualizar catálogo",
                 subtitulo = textoSincronizacao(estado.ultimaSincronizacao),
                 onClick = onAtualizarCatalogo
@@ -145,19 +139,17 @@ fun AjustesConteudo(
             }
             Divisor()
             Linha(
-                Icons.Outlined.Delete,
+                "🗑",
                 "Limpar histórico",
-                cor = VinhoInconsistente,
+                cor = CorErro,
                 onClick = { confirmarLimpeza = true }
             )
         }
 
         Secao("SOBRE") {
-            Linha(Icons.Outlined.HelpOutline, "Como funciona o AHP-TOPSIS", onClick = onComoFunciona) {
-                Icon(Icons.Outlined.ChevronRight, contentDescription = null)
-            }
+            Linha("❓", "Como funciona o AHP-TOPSIS", onClick = onComoFunciona) { Valor("›") }
             Divisor()
-            Linha(Icons.Outlined.Info, "Escolha Certa v1.0", subtitulo = "Equipe PDM 2026-2 · UFU")
+            Linha("ⓘ", "Escolha Certa v1.0", subtitulo = "Equipe PDM 2026-2 · UFU")
         }
     }
 
@@ -170,7 +162,7 @@ fun AjustesConteudo(
                 TextButton(onClick = {
                     confirmarLimpeza = false
                     onLimparHistorico()
-                }) { Text("Apagar tudo", color = VinhoInconsistente) }
+                }) { Text("Apagar tudo", color = CorErro) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmarLimpeza = false }) { Text("Cancelar") }
@@ -192,7 +184,7 @@ private fun Secao(titulo: String, conteudo: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 16.dp)
     ) { conteudo() }
@@ -200,7 +192,7 @@ private fun Secao(titulo: String, conteudo: @Composable () -> Unit) {
 
 @Composable
 private fun Linha(
-    icone: ImageVector,
+    icone: String,
     titulo: String,
     subtitulo: String? = null,
     cor: Color = MaterialTheme.colorScheme.onSurface,
@@ -210,13 +202,13 @@ private fun Linha(
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
+            .heightIn(min = 60.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icone, contentDescription = null, tint = cor)
-        Spacer(Modifier.width(16.dp))
+        Text(icone, fontSize = 20.sp, color = cor, textAlign = TextAlign.Center, modifier = Modifier.width(28.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(titulo, style = MaterialTheme.typography.bodyLarge, color = cor)
             if (subtitulo != null) {
@@ -228,11 +220,8 @@ private fun Linha(
 }
 
 @Composable
-private fun ValorComSeta(valor: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(valor, color = MaterialTheme.colorScheme.secondary)
-        Icon(Icons.Outlined.ChevronRight, contentDescription = null)
-    }
+private fun Valor(texto: String) {
+    Text(texto, color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

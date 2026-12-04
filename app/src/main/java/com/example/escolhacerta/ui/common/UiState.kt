@@ -1,4 +1,4 @@
-package br.ufu.escolhacerta.ui.common
+package com.example.escolhacerta.ui.common
 
 import com.google.gson.JsonParseException
 import kotlinx.coroutines.CancellationException

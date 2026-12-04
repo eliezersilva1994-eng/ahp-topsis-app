@@ -1,4 +1,4 @@
-package br.ufu.escolhacerta.ui.historico
+package com.example.escolhacerta.ui.historico
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -21,24 +21,13 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.EmojiEvents
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Laptop
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -65,59 +54,64 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import br.ufu.escolhacerta.model.Evaluation
-import br.ufu.escolhacerta.util.compartilharAvaliacao
-import br.ufu.escolhacerta.util.formatarBR
-import br.ufu.escolhacerta.util.nomeCategoria
-import br.ufu.escolhacerta.viewmodel.HistoricoUiState
-import br.ufu.escolhacerta.viewmodel.HistoricoViewModel
+import androidx.compose.ui.unit.sp
+import com.example.escolhacerta.model.Evaluation
+import com.example.escolhacerta.ui.theme.Success
+import com.example.escolhacerta.ui.theme.Winner
+import com.example.escolhacerta.util.compartilharAvaliacao
+import com.example.escolhacerta.util.formatarBR
+import com.example.escolhacerta.viewmodel.FiltroCategoria
+import com.example.escolhacerta.viewmodel.HistoricoUiState
+import com.example.escolhacerta.viewmodel.HistoricoViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.escolhacerta.ui.theme.Error as CorErro
 
-// Cores fixas do protótipo (paleta Oliva & Cobre). As demais vêm do tema.
-private val Dourado = Color(0xFFC9A227)
-private val VerdeConsistente = Color(0xFF4F7A3A)
-private val VinhoInconsistente = Color(0xFF9E2A2B)
-
-/** Tela 10 – Histórico. Ligue no NavHost na rota "history". */
+/** Tela 10 – Histórico (rota Routes.HISTORY). */
 @Composable
 fun HistoricoScreen(
     viewModel: HistoricoViewModel,
-    modifier: Modifier = Modifier
+    onBack: () -> Unit
 ) {
     val estado by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    Box(modifier = modifier.fillMaxSize()) {
-        HistoricoConteudo(
-            estado = estado,
-            onFiltro = viewModel::selecionarFiltro,
-            onBusca = viewModel::buscar,
-            onCompartilhar = { compartilharAvaliacao(context, it) },
-            onExcluir = { avaliacao ->
-                viewModel.excluir(avaliacao)
-                scope.launch {
-                    snackbar.currentSnackbarData?.dismiss()
-                    val resultado = snackbar.showSnackbar(
-                        message = "Avaliação excluída",
-                        actionLabel = "Desfazer",
-                        duration = SnackbarDuration.Short
-                    )
-                    if (resultado == SnackbarResult.ActionPerformed) viewModel.desfazerExclusao()
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbar) }
+    ) { padding ->
+        Box(Modifier.padding(padding)) {
+            HistoricoConteudo(
+                estado = estado,
+                onBack = onBack,
+                onFiltro = viewModel::selecionarFiltro,
+                onBusca = viewModel::buscar,
+                onCompartilhar = { compartilharAvaliacao(context, it) },
+                onExcluir = { avaliacao ->
+                    viewModel.excluir(avaliacao)
+                    scope.launch {
+                        snackbar.currentSnackbarData?.dismiss()
+                        val resultado = snackbar.showSnackbar(
+                            message = "Avaliação excluída",
+                            actionLabel = "Desfazer",
+                            duration = SnackbarDuration.Short
+                        )
+                        if (resultado == SnackbarResult.ActionPerformed) viewModel.desfazerExclusao()
+                    }
                 }
-            }
-        )
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+            )
+        }
     }
 }
 
 @Composable
 fun HistoricoConteudo(
     estado: HistoricoUiState,
+    onBack: () -> Unit,
     onFiltro: (String?) -> Unit,
     onBusca: (String) -> Unit,
     onCompartilhar: (Evaluation) -> Unit,
@@ -127,12 +121,13 @@ fun HistoricoConteudo(
     var expandidaId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 24.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            TextButton(onClick = onBack) { Text("← Voltar") }
+        }
         item {
             Cabecalho(
                 buscaAberta = buscaAberta,
@@ -159,7 +154,9 @@ fun HistoricoConteudo(
 
         when {
             estado.carregando -> item { Text("Carregando...", Modifier.padding(top = 24.dp)) }
-            estado.total == 0 -> item { MensagemVazia("Nenhuma avaliação salva ainda. Faça uma comparação e ela aparece aqui.") }
+            estado.total == 0 -> item {
+                MensagemVazia("Nenhuma avaliação salva ainda. Gere um ranking e toque em Salvar para ela aparecer aqui.")
+            }
             estado.itens.isEmpty() -> item { MensagemVazia("Nenhuma avaliação encontrada com esse filtro.") }
             else -> {
                 items(estado.itens, key = { it.id }) { avaliacao ->
@@ -183,42 +180,43 @@ private fun Cabecalho(buscaAberta: Boolean, onAlternarBusca: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(
                 "Histórico",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
+            Spacer(Modifier.height(4.dp))
             Text(
                 "Suas avaliações salvas neste aparelho",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.secondary
             )
         }
-        IconButton(
-            onClick = onAlternarBusca,
+        Box(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surface)
+                .clickable(onClick = onAlternarBusca),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                if (buscaAberta) Icons.Outlined.Close else Icons.Outlined.Search,
-                contentDescription = if (buscaAberta) "Fechar busca" else "Buscar no histórico"
-            )
+            Text(if (buscaAberta) "✕" else "🔍", fontSize = 20.sp)
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FiltrosCategoria(categorias: List<String>, selecionada: String?, onFiltro: (String?) -> Unit) {
-    val opcoes = listOf<String?>(null) + categorias
+private fun FiltrosCategoria(
+    categorias: List<FiltroCategoria>,
+    selecionada: String?,
+    onFiltro: (String?) -> Unit
+) {
+    val opcoes = listOf(FiltroCategoria("", "Todas")) + categorias
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(opcoes) { id ->
-            val ativo = id == selecionada
+        items(opcoes, key = { it.id }) { opcao ->
+            val id = opcao.id.ifEmpty { null }
             FilterChip(
-                selected = ativo,
+                selected = id == selecionada,
                 onClick = { onFiltro(id) },
-                label = { Text(if (id == null) "Todas" else nomeCategoria(id)) },
+                label = { Text(opcao.nome) },
                 shape = RoundedCornerShape(50),
                 colors = FilterChipDefaults.filterChipColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -253,12 +251,12 @@ private fun ItemDeslizavel(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(VinhoInconsistente)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(CorErro)
                     .padding(end = 24.dp),
                 contentAlignment = Alignment.CenterEnd
             ) {
-                Icon(Icons.Outlined.Delete, contentDescription = "Excluir", tint = Color.White)
+                Text("🗑  Excluir", color = Color.White, fontWeight = FontWeight.Bold)
             }
         }
     ) {
@@ -274,37 +272,33 @@ private fun CartaoAvaliacao(
     onCompartilhar: () -> Unit,
     onExcluir: () -> Unit
 ) {
-    val vencedor = avaliacao.ranking.firstOrNull { it.product.id == avaliacao.winnerId }
-        ?: avaliacao.ranking.minByOrNull { it.rankPosition }
-    val consistente = avaliacao.cr <= 0.10
+    val ranking = avaliacao.ranking
+    val vencedor = ranking.firstOrNull()
+    val consistente = avaliacao.cr.isFinite() && avaliacao.cr <= 0.10
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onClick)
             .animateContentSize()
-            .padding(20.dp)
+            .padding(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
-                    .size(56.dp)
+                    .size(52.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    if (avaliacao.categoryId == "smartphones") Icons.Outlined.Smartphone else Icons.Outlined.Laptop,
-                    contentDescription = nomeCategoria(avaliacao.categoryId),
-                    tint = MaterialTheme.colorScheme.onPrimary
-                )
+                Text(avaliacao.category.icon.ifBlank { "📦" }, fontSize = 22.sp)
             }
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.EmojiEvents, contentDescription = "Vencedor", tint = Dourado, modifier = Modifier.size(20.dp))
+                    Text("🏆", fontSize = 16.sp)
                     Spacer(Modifier.width(6.dp))
                     Text(
                         vencedor?.product?.name ?: "-",
@@ -315,26 +309,23 @@ private fun CartaoAvaliacao(
                         modifier = Modifier.weight(1f)
                     )
                     Text(
-                        formatarData(avaliacao.timestamp),
+                        formatarData(avaliacao.createdAt),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Text(
-                    "${nomeCategoria(avaliacao.categoryId)} · ${avaliacao.productIds.size} produtos",
+                    "${avaliacao.category.name} · ${avaliacao.products.size} produtos",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "RC ${avaliacao.cr.formatarBR()}",
+                        "RC ${avaliacao.cr.formatarBR()}" + if (consistente) " ✓" else "",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (consistente) VerdeConsistente else VinhoInconsistente
+                        color = if (consistente) Success else CorErro
                     )
-                    if (consistente) {
-                        Icon(Icons.Outlined.Check, contentDescription = "Consistente", tint = VerdeConsistente, modifier = Modifier.size(16.dp))
-                    }
                     Spacer(Modifier.weight(1f))
                     Text(
                         "CCi ${(vencedor?.closenessCoefficient ?: 0.0).formatarBR()}",
@@ -350,39 +341,33 @@ private fun CartaoAvaliacao(
         }
 
         if (expandida) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
             HorizontalDivider()
             Spacer(Modifier.height(12.dp))
             Text("Ranking salvo", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            avaliacao.ranking.sortedBy { it.rankPosition }.forEach { r ->
+            ranking.forEach { r ->
                 Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${r.rankPosition}º", fontWeight = FontWeight.Bold, modifier = Modifier.width(32.dp))
                     Text(r.product.name, modifier = Modifier.weight(1f))
                     Text(
                         "CCi ${r.closenessCoefficient.formatarBR()}",
-                        color = if (r.rankPosition == 1) Dourado else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (r.rankPosition == 1) Winner else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = if (r.rankPosition == 1) FontWeight.Bold else FontWeight.Normal
                     )
                 }
             }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "Pesos: " + avaliacao.weights.joinToString(" · ") { it.formatarBR() },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (avaliacao.weights.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Pesos: " + avaliacao.weights.joinToString(" · ") { it.formatarBR() },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onCompartilhar) {
-                    Icon(Icons.Outlined.Share, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Compartilhar")
-                }
-                TextButton(onClick = onExcluir) {
-                    Icon(Icons.Outlined.Delete, contentDescription = null, tint = VinhoInconsistente)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Excluir", color = VinhoInconsistente)
-                }
+                TextButton(onClick = onCompartilhar) { Text("↗ Compartilhar") }
+                TextButton(onClick = onExcluir) { Text("🗑 Excluir", color = CorErro) }
             }
         }
     }
@@ -400,15 +385,12 @@ private fun MensagemVazia(texto: String) {
 
 @Composable
 private fun Dica() {
-    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(
-            "Toque para rever · deslize para a esquerda para excluir",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    Text(
+        "ⓘ  Toque para rever · deslize para a esquerda para excluir",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp)
+    )
 }
 
 private fun formatarData(millis: Long): String =

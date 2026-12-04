@@ -1,12 +1,12 @@
-package br.ufu.escolhacerta.viewmodel
+package com.example.escolhacerta.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import br.ufu.escolhacerta.data.settings.SettingsRepository
-import br.ufu.escolhacerta.ui.common.mensagemAmigavel
+import com.example.escolhacerta.data.settings.SettingsRepository
+import com.example.escolhacerta.ui.common.mensagemAmigavel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

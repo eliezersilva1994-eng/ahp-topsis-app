@@ -1,4 +1,4 @@
-package br.ufu.escolhacerta.data.settings
+package com.example.escolhacerta.data.settings
 
 import android.content.Context
 import androidx.datastore.core.DataStore

@@ -1,12 +1,12 @@
-package br.ufu.escolhacerta.viewmodel
+package com.example.escolhacerta.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import br.ufu.escolhacerta.data.EvaluationRepository
-import br.ufu.escolhacerta.model.Evaluation
+import com.example.escolhacerta.data.EvaluationRepository
+import com.example.escolhacerta.model.Evaluation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,11 +14,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** Uma opção de filtro: id da categoria e o nome para mostrar. */
+data class FiltroCategoria(val id: String, val nome: String)
+
 data class HistoricoUiState(
     val carregando: Boolean = true,
     val itens: List<Evaluation> = emptyList(),
-    /** ids das categorias que existem no histórico, para montar os filtros. */
-    val categorias: List<String> = emptyList(),
+    /** categorias que existem no histórico, para montar os filtros. */
+    val categorias: List<FiltroCategoria> = emptyList(),
     /** null = "Todas". */
     val filtro: String? = null,
     val busca: String = "",
@@ -35,13 +38,16 @@ class HistoricoViewModel(
 
     val uiState: StateFlow<HistoricoUiState> =
         combine(repository.getAll(), filtro, busca) { todas, filtroAtual, textoBusca ->
-            val filtradas = todas
+            val recentesPrimeiro = todas.sortedByDescending { it.createdAt }
+            val filtradas = recentesPrimeiro
                 .filter { filtroAtual == null || it.categoryId == filtroAtual }
                 .filter { textoBusca.isBlank() || nomeDoVencedor(it).contains(textoBusca.trim(), ignoreCase = true) }
             HistoricoUiState(
                 carregando = false,
                 itens = filtradas,
-                categorias = todas.map { it.categoryId }.distinct(),
+                categorias = recentesPrimeiro
+                    .map { FiltroCategoria(it.categoryId, it.category.name) }
+                    .distinctBy { it.id },
                 filtro = filtroAtual,
                 busca = textoBusca,
                 total = todas.size
@@ -70,9 +76,7 @@ class HistoricoViewModel(
 
     companion object {
         fun nomeDoVencedor(e: Evaluation): String =
-            e.ranking.firstOrNull { it.product.id == e.winnerId }?.product?.name
-                ?: e.ranking.minByOrNull { it.rankPosition }?.product?.name
-                ?: e.winnerId
+            e.ranking.firstOrNull()?.product?.name ?: "-"
 
         fun factory(repository: EvaluationRepository): ViewModelProvider.Factory = viewModelFactory {
             initializer { HistoricoViewModel(repository) }
