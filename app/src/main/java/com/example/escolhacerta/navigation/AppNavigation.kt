@@ -24,6 +24,10 @@ import com.example.escolhacerta.ui.values.ValuesScreen
 import com.example.escolhacerta.ui.summary.SummaryScreen
 import com.example.escolhacerta.ui.ranking.RankingScreen
 import com.example.escolhacerta.ui.help.HelpScreen
+import com.example.escolhacerta.ui.historico.HistoricoScreen
+import com.example.escolhacerta.ui.ajustes.AjustesScreen
+import com.example.escolhacerta.viewmodel.HistoricoViewModel
+import com.example.escolhacerta.viewmodel.AjustesViewModel
 import com.example.escolhacerta.viewmodel.DecisionViewModel
 import com.example.escolhacerta.viewmodel.DecisionViewModelFactory
 import kotlinx.coroutines.CancellationException
@@ -420,14 +424,41 @@ fun AppNavigation(appContainer: AppContainer) {
 
         composable(Routes.HISTORY) {
 
-            PlaceholderScreen("Histórico")
+            val historicoViewModel: HistoricoViewModel = viewModel(
+                factory = HistoricoViewModel.factory(
+                    appContainer.evaluationRepository
+                )
+            )
+
+            HistoricoScreen(
+                viewModel = historicoViewModel,
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         // 12. Ajustes
 
         composable(Routes.SETTINGS) {
 
-            PlaceholderScreen("Ajustes")
+            val ajustesViewModel: AjustesViewModel = viewModel(
+                factory = AjustesViewModel.factory(
+                    settings = appContainer.settingsRepository,
+                    atualizarCatalogo = { appContainer.atualizarCatalogo() },
+                    limparHistorico = { appContainer.limparHistorico() }
+                )
+            )
+
+            AjustesScreen(
+                viewModel = ajustesViewModel,
+                onBack = {
+                    navController.popBackStack()
+                },
+                onComoFunciona = {
+                    navController.navigate(Routes.HELP)
+                }
+            )
         }
 
         // 13. Como funciona
