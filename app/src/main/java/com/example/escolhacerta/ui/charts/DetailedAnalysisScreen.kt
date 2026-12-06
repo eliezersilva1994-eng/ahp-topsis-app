@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -71,14 +72,16 @@ fun ChartsScreen(
     products: List<Product> = defaultAnalysisProducts(),
     weights: DoubleArray = doubleArrayOf(0.41, 0.24, 0.16, 0.10, 0.09),
     onBack: () -> Unit = {},
-    onNewEvaluation: () -> Unit = {}
+    onNewEvaluation: () -> Unit = {},
+    extraActions: @Composable () -> Unit = {}
 ) {
     DetailedAnalysisScreen(
         criteria = criteria,
         products = products,
         weights = weights,
         onBack = onBack,
-        onNewEvaluation = onNewEvaluation
+        onNewEvaluation = onNewEvaluation,
+        extraActions = extraActions
     )
 }
 
@@ -89,7 +92,8 @@ fun DetailedAnalysisScreen(
     products: List<Product> = defaultAnalysisProducts(),
     weights: DoubleArray = doubleArrayOf(0.41, 0.24, 0.16, 0.10, 0.09),
     onBack: () -> Unit = {},
-    onNewEvaluation: () -> Unit = {}
+    onNewEvaluation: () -> Unit = {},
+    extraActions: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -166,6 +170,8 @@ fun DetailedAnalysisScreen(
                     }
                 },
                 actions = {
+                    // Botões "?" e "⌂ Início" do app (integração)
+                    extraActions()
                     Box(
                         modifier = Modifier
                             .padding(end = 12.dp)
@@ -192,6 +198,8 @@ fun DetailedAnalysisScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(CreamBackground)
+                    // Não fica atrás da barra de navegação do celular
+                    .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {

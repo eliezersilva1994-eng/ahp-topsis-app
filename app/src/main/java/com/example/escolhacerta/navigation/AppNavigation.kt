@@ -99,6 +99,16 @@ fun AppNavigation(appContainer: AppContainer) {
 
     val rotaAtual = backStackEntry?.destination?.route
 
+    // Volta direto ao Início (botão "⌂")
+    val irParaInicio: () -> Unit = {
+        navController.navigate(Routes.CATEGORIES) {
+            popUpTo(Routes.CATEGORIES) {
+                inclusive = false
+            }
+            launchSingleTop = true
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
 
     NavHost(
@@ -479,6 +489,10 @@ fun AppNavigation(appContainer: AppContainer) {
                     products = produtos,
                     weights = pesos,
 
+                    extraActions = {
+                        BotoesAcoes(rota = Routes.CHARTS, onInicio = irParaInicio)
+                    },
+
                     onBack = {
                         navController.popBackStack()
                     },
@@ -522,6 +536,10 @@ fun AppNavigation(appContainer: AppContainer) {
                     criteria = decisionState.criteria,
                     products = produtos,
                     initialWeights = pesos,
+
+                    extraActions = {
+                        BotoesAcoes(rota = Routes.SENSITIVITY, onInicio = irParaInicio)
+                    },
 
                     onBack = {
                         navController.popBackStack()
@@ -609,14 +627,7 @@ fun AppNavigation(appContainer: AppContainer) {
     // Botões "?" e "⌂ Início" por cima de todas as telas (menos Splash e Início)
     BotoesGlobais(
         rota = rotaAtual,
-        onInicio = {
-            navController.navigate(Routes.CATEGORIES) {
-                popUpTo(Routes.CATEGORIES) {
-                    inclusive = false
-                }
-                launchSingleTop = true
-            }
-        },
+        onInicio = irParaInicio,
         modifier = Modifier.align(Alignment.TopEnd)
     )
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -48,22 +49,32 @@ fun BotoesGlobais(
 ) {
     if (rota == null || rota == Routes.SPLASH || rota == Routes.CATEGORIES) return
 
+    // Análise e Sensibilidade têm barra superior própria:
+    // nelas os botões entram na barra (BotoesAcoes), não por cima.
+    if (rota == Routes.CHARTS || rota == Routes.SENSITIVITY) return
+
+    Box(
+        modifier = modifier
+            .statusBarsPadding()
+            .padding(top = 24.dp, end = 20.dp)
+    ) {
+        BotoesAcoes(rota = rota, onInicio = onInicio)
+    }
+}
+
+/** Os botões "?" e "⌂" em linha, sem posição fixa (usados também dentro de barras superiores). */
+@Composable
+fun BotoesAcoes(
+    rota: String,
+    onInicio: () -> Unit
+) {
     val ajuda = ajudaDaTela(rota)
 
     var mostrarAjuda by remember(rota) { mutableStateOf(false) }
 
-    // As telas do Luiz têm barra superior com um botão à direita;
-    // nelas os botões globais ficam um pouco mais para a esquerda.
-    val telaComBarraSuperior = rota == Routes.CHARTS || rota == Routes.SENSITIVITY
-
     Row(
-        modifier = modifier
-            .statusBarsPadding()
-            .padding(
-                top = if (telaComBarraSuperior) 14.dp else 24.dp,
-                end = if (telaComBarraSuperior) 60.dp else 20.dp
-            ),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
 
         if (ajuda != null) {
@@ -73,6 +84,8 @@ fun BotoesGlobais(
         }
 
         BotaoRedondo(texto = "⌂", descricao = "Início", onClick = onInicio)
+
+        Spacer(modifier = Modifier.width(4.dp))
     }
 
     if (mostrarAjuda && ajuda != null) {
