@@ -6,9 +6,9 @@ import com.example.escolhacerta.data.remote.RetrofitClient
 import com.example.escolhacerta.data.repository.RemoteProductRepository
 import com.example.escolhacerta.data.repository.RoomEvaluationRepository
 import com.example.escolhacerta.data.settings.SettingsRepository
-import com.example.escolhacerta.domain.FakeAhpEngine
-import com.example.escolhacerta.domain.FakeSensitivityAnalyzer
-import com.example.escolhacerta.domain.FakeTopsisEngine
+import com.example.escolhacerta.domain.AhpEngine
+import com.example.escolhacerta.domain.SensitivityAnalyzer
+import com.example.escolhacerta.domain.TopsisEngine
 
 class AppContainer(context: Context) {
 
@@ -35,10 +35,10 @@ class AppContainer(context: Context) {
     suspend fun atualizarCatalogo() = remoteProductRepository.refresh()
     suspend fun limparHistorico() = roomEvaluationRepository.clear()
 
-    // Motores — Luiz (sem alteração)
-    val ahpEngine = FakeAhpEngine
+    // Motores reais — Luiz (integração: antes eram os Fake*)
+    val ahpEngine = AhpEngine
 
-    val topsisEngine = FakeTopsisEngine
+    val topsisEngine = TopsisEngine
 
-    val sensitivityAnalyzer = FakeSensitivityAnalyzer
+    val sensitivityAnalyzer = SensitivityAnalyzer
 }

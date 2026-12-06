@@ -111,14 +111,6 @@ fun AjustesConteudo(
         )
 
         Secao("PREFERÊNCIAS") {
-            Linha("🌙", "Tema escuro", onClick = { onTema(!estado.temaEscuro) }) {
-                Switch(
-                    checked = estado.temaEscuro,
-                    onCheckedChange = onTema,
-                    colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary)
-                )
-            }
-            Divisor()
             Linha("🌐", "Idioma") { Valor("Português") }
         }
 

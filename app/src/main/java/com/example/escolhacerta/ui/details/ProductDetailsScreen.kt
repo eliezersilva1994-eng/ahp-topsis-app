@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.SubcomposeAsyncImage
 import com.example.escolhacerta.model.Product
 import com.example.escolhacerta.model.Criterion
 import com.example.escolhacerta.model.CriterionType
@@ -57,13 +59,32 @@ fun ProductDetailsScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = if (product.categoryId == "notebooks") {
-                        "💻"
-                    } else {
-                        "📱"
+
+                // Foto vinda da base remota; sem foto, mostra um ícone
+                SubcomposeAsyncImage(
+                    model = product.imageUrl,
+                    contentDescription = product.name,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    loading = {
+                        Box(contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = Primary)
+                        }
                     },
-                    style = MaterialTheme.typography.headlineLarge
+                    error = {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = if (product.categoryId == "notebooks") {
+                                    "💻"
+                                } else {
+                                    "📱"
+                                },
+                                style = MaterialTheme.typography.headlineLarge
+                            )
+                        }
+                    }
                 )
             }
 

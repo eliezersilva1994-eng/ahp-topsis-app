@@ -23,7 +23,8 @@ fun RankingScreen(
     onCharts: () -> Unit,
     onSensitivity: () -> Unit,
     onSave: () -> Unit,
-    onNewEvaluation: () -> Unit
+    onNewEvaluation: () -> Unit,
+    onShare: (() -> Unit)? = null
 ) {
 
     val ranking = state.ranking.sortedBy { it.rank }
@@ -301,6 +302,28 @@ fun RankingScreen(
                     color = Error,
                     style = MaterialTheme.typography.bodySmall
                 )
+            }
+
+            // Compartilhar resultado (WhatsApp, e-mail...)
+
+            if (onShare != null) {
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedButton(
+                    onClick = onShare,
+                    enabled = ranking.isNotEmpty(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    border = BorderStroke(1.dp, Primary),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Primary
+                    )
+                ) {
+
+                    Text("Compartilhar resultado")
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))

@@ -30,7 +30,7 @@ class CatalogoJsonTest {
     @Test
     fun catalogo_tem_duas_categorias_com_cinco_criterios_e_produtos() {
         val categorias = lerCategorias()
-        assertEquals(2, categorias.size)
+        assertEquals(4, categorias.size)
         categorias.forEach { categoria ->
             assertEquals("criterios de ${categoria.id}", 5, categoria.criteria.size)
             assertTrue("${categoria.id} precisa de 2+ produtos", categoria.products.size >= 2)

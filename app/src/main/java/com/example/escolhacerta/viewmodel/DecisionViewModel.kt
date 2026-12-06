@@ -43,23 +43,7 @@ class DecisionViewModel(
 
         val initialMatrix = category.defaultPairwiseMatrix
 
-        val matrix = if (
-            initialMatrix.size == size &&
-            initialMatrix.all { row ->
-                row.size == size && row.all { value ->
-                    value.isFinite() && value in (1.0 / 9.0)..9.0
-                }
-            } && initialMatrix.indices.all { i ->
-                kotlin.math.abs(initialMatrix[i][i] - 1.0) < 1e-6 &&
-                        initialMatrix.indices.all { j ->
-                            kotlin.math.abs(initialMatrix[i][j] * initialMatrix[j][i] - 1.0) < 1e-6
-                        }
-            }
-        ) {
-            initialMatrix.map { it.toList() }
-        } else {
-            List(size) { List(size) { 1.0 } }
-        }
+        val matrix = normalizarMatrizInicial(initialMatrix, size)
 
         val values = products.associate { product ->
             product.id to product.criteriaValues.toMap()
@@ -333,6 +317,47 @@ class DecisionViewModel(
         }
     }
 
+    // 7b. Aplicar pesos simulados na tela de Sensibilidade
+
+    fun applyWeights(newWeights: DoubleArray) {
+
+        val state = _uiState.value
+
+        if (newWeights.size != state.criteria.size ||
+            newWeights.any { !it.isFinite() || it < 0.0 } ||
+            newWeights.sum() <= 0.0
+        ) {
+            return
+        }
+
+        val total = newWeights.sum()
+        val normalized = newWeights.map { it / total }
+
+        try {
+
+            val results = appContainer.topsisEngine.rank(
+                getUpdatedProducts(state),
+                state.criteria,
+                normalized.toDoubleArray()
+            )
+
+            _uiState.update {
+                it.copy(
+                    weights = normalized,
+                    ranking = results,
+                    evaluationSaved = false,
+                    errorMessage = null
+                )
+            }
+
+        } catch (e: Exception) {
+
+            _uiState.update {
+                it.copy(errorMessage = "Erro ao aplicar os novos pesos.")
+            }
+        }
+    }
+
     // 8. Limpar mensagem de erro
 
     fun clearError() {
@@ -347,5 +372,45 @@ class DecisionViewModel(
     fun resetEvaluation() {
 
         _uiState.value = DecisionUiState()
+    }
+
+    // Usa a matriz padrão do catálogo se ela for válida.
+    // O JSON traz valores arredondados (ex.: 0,3333 = 1/3), então a
+    // reciprocidade é conferida com tolerância e depois refeita de forma exata.
+    private fun normalizarMatrizInicial(
+        initialMatrix: List<List<Double>>,
+        size: Int
+    ): List<List<Double>> {
+
+        val tolerancia = 1e-3
+        val minimo = 1.0 / 9.0 - tolerancia
+        val maximo = 9.0 + tolerancia
+
+        val valida = initialMatrix.size == size &&
+                initialMatrix.all { row ->
+                    row.size == size && row.all { value ->
+                        value.isFinite() && value in minimo..maximo
+                    }
+                } &&
+                initialMatrix.indices.all { i ->
+                    kotlin.math.abs(initialMatrix[i][i] - 1.0) < tolerancia &&
+                            initialMatrix.indices.all { j ->
+                                kotlin.math.abs(initialMatrix[i][j] * initialMatrix[j][i] - 1.0) < tolerancia
+                            }
+                }
+
+        if (!valida) {
+            return List(size) { List(size) { 1.0 } }
+        }
+
+        return List(size) { i ->
+            List(size) { j ->
+                when {
+                    i == j -> 1.0
+                    i < j -> initialMatrix[i][j]
+                    else -> 1.0 / initialMatrix[j][i]
+                }
+            }
+        }
     }
 }
