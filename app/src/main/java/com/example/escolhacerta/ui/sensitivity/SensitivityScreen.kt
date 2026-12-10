@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -73,7 +74,8 @@ fun SensitivityScreen(
     products: List<Product> = defaultSensitivityProducts(),
     initialWeights: DoubleArray = doubleArrayOf(0.41, 0.24, 0.16, 0.10, 0.09),
     onBack: () -> Unit = {},
-    onApplyWeights: (DoubleArray) -> Unit = {}
+    onApplyWeights: (DoubleArray) -> Unit = {},
+    extraActions: @Composable () -> Unit = {}
 ) {
     val safeCriteria = remember(criteria) { criteria.ifEmpty { defaultSensitivityCriteria() } }
     val safeProducts = remember(products) {
@@ -173,6 +175,8 @@ fun SensitivityScreen(
                     }
                 },
                 actions = {
+                    // Botões "?" e "⌂ Início" do app (integração)
+                    extraActions()
                     Box(
                         modifier = Modifier
                             .padding(end = 12.dp)
@@ -197,6 +201,8 @@ fun SensitivityScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(CreamBackground)
+                    // Não fica atrás da barra de navegação do celular
+                    .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {

@@ -1,4 +1,3 @@
-
 package com.example.escolhacerta
 
 import android.os.Bundle
@@ -21,7 +20,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            EscolhaCertaTheme {
+            // Sempre tema claro: as telas usam a paleta Oliva & Cobre fixa
+            EscolhaCertaTheme(darkTheme = false) {
                 AppNavigation(appContainer)
             }
         }

@@ -7,11 +7,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.example.escolhacerta.data.AppContainer
 import com.example.escolhacerta.model.Category
@@ -24,6 +26,13 @@ import com.example.escolhacerta.ui.values.ValuesScreen
 import com.example.escolhacerta.ui.summary.SummaryScreen
 import com.example.escolhacerta.ui.ranking.RankingScreen
 import com.example.escolhacerta.ui.help.HelpScreen
+import com.example.escolhacerta.ui.charts.ChartsScreen
+import com.example.escolhacerta.ui.sensitivity.SensitivityScreen
+import com.example.escolhacerta.util.compartilharRanking
+import com.example.escolhacerta.ui.historico.HistoricoScreen
+import com.example.escolhacerta.ui.ajustes.AjustesScreen
+import com.example.escolhacerta.viewmodel.HistoricoViewModel
+import com.example.escolhacerta.viewmodel.AjustesViewModel
 import com.example.escolhacerta.viewmodel.DecisionViewModel
 import com.example.escolhacerta.viewmodel.DecisionViewModelFactory
 import kotlinx.coroutines.CancellationException
@@ -56,7 +65,15 @@ fun AppNavigation(appContainer: AppContainer) {
         mutableStateOf(false)
     }
 
-    LaunchedEffect(appContainer) {
+    // Muda de valor quando o usuário toca em "Tentar de novo"
+    var reloadKey by remember {
+        mutableIntStateOf(0)
+    }
+
+    LaunchedEffect(appContainer, reloadKey) {
+
+        loading = true
+        catalogError = false
 
         try {
 
@@ -76,6 +93,23 @@ fun AppNavigation(appContainer: AppContainer) {
             loading = false
         }
     }
+
+    // Rota da tela aberta agora (para os botões "?" e "Início")
+    val backStackEntry by navController.currentBackStackEntryAsState()
+
+    val rotaAtual = backStackEntry?.destination?.route
+
+    // Volta direto ao Início (botão "⌂")
+    val irParaInicio: () -> Unit = {
+        navController.navigate(Routes.CATEGORIES) {
+            popUpTo(Routes.CATEGORIES) {
+                inclusive = false
+            }
+            launchSingleTop = true
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
 
     NavHost(
         navController = navController,
@@ -101,6 +135,21 @@ fun AppNavigation(appContainer: AppContainer) {
 
         composable(Routes.CATEGORIES) {
 
+            // Ao voltar para o Início, relê o catálogo (vem do cache;
+            // pega a versão nova se o usuário usou "Atualizar catálogo" nos Ajustes)
+            LaunchedEffect(Unit) {
+                if (!loading && !catalogError) {
+                    try {
+                        categories =
+                            appContainer.productRepository.getCategories()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        // mantém a lista atual
+                    }
+                }
+            }
+
             CategoriesScreen(
 
                 categories = categories,
@@ -108,6 +157,10 @@ fun AppNavigation(appContainer: AppContainer) {
                 isLoading = loading,
 
                 hasError = catalogError,
+
+                onRetry = {
+                    reloadKey++
+                },
 
                 onCategoryClick = { categoryId ->
 
@@ -361,6 +414,8 @@ fun AppNavigation(appContainer: AppContainer) {
 
         composable(Routes.RANKING) {
 
+            val context = LocalContext.current
+
             RankingScreen(
                 state = decisionState,
 
@@ -381,6 +436,15 @@ fun AppNavigation(appContainer: AppContainer) {
 
                 onSave = {
                     decisionViewModel.saveEvaluation()
+                },
+
+                onShare = {
+                    compartilharRanking(
+                        context = context,
+                        categoria = decisionState.category?.name.orEmpty(),
+                        ranking = decisionState.ranking,
+                        cr = decisionState.consistencyRatio
+                    )
                 },
 
                 onNewEvaluation = {
@@ -406,28 +470,131 @@ fun AppNavigation(appContainer: AppContainer) {
 
         composable(Routes.CHARTS) {
 
-            PlaceholderScreen("Análise detalhada")
+            val produtos = remember(decisionState.ranking) {
+                decisionState.ranking.map { it.product }
+            }
+
+            val pesos = remember(decisionState.weights) {
+                decisionState.weights.toDoubleArray()
+            }
+
+            if (produtos.size < 2 || pesos.size != decisionState.criteria.size) {
+
+                PlaceholderScreen("Gere o ranking antes de abrir a análise.")
+
+            } else {
+
+                ChartsScreen(
+                    criteria = decisionState.criteria,
+                    products = produtos,
+                    weights = pesos,
+
+                    extraActions = {
+                        BotoesAcoes(rota = Routes.CHARTS, onInicio = irParaInicio)
+                    },
+
+                    onBack = {
+                        navController.popBackStack()
+                    },
+
+                    onNewEvaluation = {
+
+                        decisionViewModel.resetEvaluation()
+
+                        navController.navigate(Routes.CATEGORIES) {
+
+                            popUpTo(Routes.CATEGORIES) {
+                                inclusive = false
+                            }
+
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
         }
 
         // 10. Analise de sensibilidade
 
         composable(Routes.SENSITIVITY) {
 
-            PlaceholderScreen("Sensibilidade")
+            val produtos = remember(decisionState.ranking) {
+                decisionState.ranking.map { it.product }
+            }
+
+            val pesos = remember(decisionState.weights) {
+                decisionState.weights.toDoubleArray()
+            }
+
+            if (produtos.size < 2 || pesos.size != decisionState.criteria.size) {
+
+                PlaceholderScreen("Gere o ranking antes de abrir a sensibilidade.")
+
+            } else {
+
+                SensitivityScreen(
+                    criteria = decisionState.criteria,
+                    products = produtos,
+                    initialWeights = pesos,
+
+                    extraActions = {
+                        BotoesAcoes(rota = Routes.SENSITIVITY, onInicio = irParaInicio)
+                    },
+
+                    onBack = {
+                        navController.popBackStack()
+                    },
+
+                    // "Aplicar": recalcula o ranking com os novos pesos e volta
+                    onApplyWeights = { novosPesos ->
+
+                        decisionViewModel.applyWeights(novosPesos)
+
+                        navController.popBackStack()
+                    }
+                )
+            }
         }
 
         // 11. Historico
 
         composable(Routes.HISTORY) {
 
-            PlaceholderScreen("Histórico")
+            val historicoViewModel: HistoricoViewModel = viewModel(
+                factory = HistoricoViewModel.factory(
+                    appContainer.evaluationRepository
+                )
+            )
+
+            HistoricoScreen(
+                viewModel = historicoViewModel,
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         // 12. Ajustes
 
         composable(Routes.SETTINGS) {
 
-            PlaceholderScreen("Ajustes")
+            val ajustesViewModel: AjustesViewModel = viewModel(
+                factory = AjustesViewModel.factory(
+                    settings = appContainer.settingsRepository,
+                    atualizarCatalogo = { appContainer.atualizarCatalogo() },
+                    limparHistorico = { appContainer.limparHistorico() }
+                )
+            )
+
+            AjustesScreen(
+                viewModel = ajustesViewModel,
+                onBack = {
+                    navController.popBackStack()
+                },
+                onComoFunciona = {
+                    navController.navigate(Routes.HELP)
+                }
+            )
         }
 
         // 13. Como funciona
@@ -456,6 +623,15 @@ fun AppNavigation(appContainer: AppContainer) {
             )
         }
     }
+
+    // Botões "?" e "⌂ Início" por cima de todas as telas (menos Splash e Início)
+    BotoesGlobais(
+        rota = rotaAtual,
+        onInicio = irParaInicio,
+        modifier = Modifier.align(Alignment.TopEnd)
+    )
+
+    } // fim do Box
 }
 
 @Composable

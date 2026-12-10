@@ -14,6 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.SubcomposeAsyncImage
 import com.example.escolhacerta.model.Product
 import com.example.escolhacerta.ui.theme.*
 
@@ -329,7 +331,29 @@ private fun ProductCard(
                 contentAlignment = Alignment.Center
             ) {
 
-                Text("Produto")
+                // Foto vinda da base remota; sem foto, mostra um ícone
+                SubcomposeAsyncImage(
+                    model = product.imageUrl,
+                    contentDescription = product.name,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(8.dp),
+                    loading = {
+                        Box(contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = Primary
+                            )
+                        }
+                    },
+                    error = {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(if (product.categoryId == "notebooks") "💻" else "📱")
+                        }
+                    }
+                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))

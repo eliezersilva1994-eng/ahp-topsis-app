@@ -1,10 +1,12 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-06",
   "categories": [
     {
       "id": "notebooks",
       "name": "Notebooks Corporativos",
+      "description": "TI e Hardware",
+      "icon": "💻",
       "iconUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/categoria-notebooks.png",
       "criteria": [
         {
@@ -83,6 +85,7 @@
           "model": "M5 (2025)",
           "manufacturer": "Apple",
           "profile": "Workstation",
+          "description": "Notebook de alto desempenho.",
           "specs": "Chip M5 · 16 GB · SSD 1 TB",
           "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/macbook-pro-14-m5.png",
           "values": {
@@ -100,6 +103,7 @@
           "model": "Gen 13 Aura Edition",
           "manufacturer": "Lenovo",
           "profile": "Ultrabook",
+          "description": "Notebook corporativo leve.",
           "specs": "Core Ultra 7 · 32 GB · SSD 1 TB",
           "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/thinkpad-x1-carbon-g13.png",
           "values": {
@@ -117,6 +121,7 @@
           "model": "5440",
           "manufacturer": "Dell",
           "profile": "Intermediário",
+          "description": "Notebook para atividades cotidianas.",
           "specs": "Core 5 120U · 16 GB · SSD 512 GB",
           "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/dell-inspiron-14-5440.png",
           "values": {
@@ -134,6 +139,7 @@
           "model": "Gen 6 AMD",
           "manufacturer": "Lenovo",
           "profile": "Robusto",
+          "description": "Notebook voltado ao uso corporativo.",
           "specs": "Ryzen AI 7 PRO 350 · 16 GB · SSD 512 GB",
           "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/thinkpad-t14-g6-amd.png",
           "values": {
@@ -149,6 +155,8 @@
     {
       "id": "smartphones",
       "name": "Smartphones Premium",
+      "description": "Tecnologia e Consumo",
+      "icon": "📱",
       "iconUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/categoria-smartphones.png",
       "criteria": [
         {
@@ -227,6 +235,7 @@
           "model": "SM-S948 · 256 GB",
           "manufacturer": "Samsung",
           "profile": "Flagship",
+          "description": "Smartphone de alto desempenho.",
           "specs": "Snapdragon 8 Elite Gen 5 · 12 GB · 256 GB",
           "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/galaxy-s26-ultra.png",
           "values": {
@@ -244,6 +253,7 @@
           "model": "A3523 · 256 GB",
           "manufacturer": "Apple",
           "profile": "Foco em câmera",
+          "description": "Smartphone voltado à fotografia.",
           "specs": "A19 Pro · 12 GB · 256 GB",
           "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/iphone-17-pro.png",
           "values": {
@@ -261,6 +271,7 @@
           "model": "SM-A566 · 128 GB",
           "manufacturer": "Samsung",
           "profile": "Custo-benefício",
+          "description": "Smartphone intermediário.",
           "specs": "Exynos 1580 · 8 GB · 128 GB",
           "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/galaxy-a56.png",
           "values": {
@@ -278,6 +289,7 @@
           "model": "XT2527 · 512 GB",
           "manufacturer": "Motorola",
           "profile": "Bateria",
+          "description": "Smartphone com foco em bateria.",
           "specs": "Dimensity 7300 · 8 GB · 512 GB",
           "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/moto-g86-power.png",
           "values": {
@@ -286,6 +298,306 @@
             "c3": 6.5,
             "c4": 6720.0,
             "c5": 512.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "veiculos",
+      "name": "Veículos Elétricos",
+      "description": "Automobilístico e ESG",
+      "icon": "🚗",
+      "iconUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/categoria-veiculos.png",
+      "criteria": [
+        {
+          "id": "c1",
+          "name": "Autonomia elétrica",
+          "type": "BENEFIT",
+          "unit": "km"
+        },
+        {
+          "id": "c2",
+          "name": "Preço de aquisição",
+          "type": "COST",
+          "unit": "R$"
+        },
+        {
+          "id": "c3",
+          "name": "Tempo de recarga",
+          "type": "COST",
+          "unit": "min"
+        },
+        {
+          "id": "c4",
+          "name": "Seguro anual",
+          "type": "COST",
+          "unit": "R$"
+        },
+        {
+          "id": "c5",
+          "name": "Segurança ADAS",
+          "type": "BENEFIT",
+          "unit": "nota"
+        }
+      ],
+      "defaultPairwiseMatrix": [
+        [
+          1.0,
+          0.5,
+          2.0,
+          3.0,
+          1.0
+        ],
+        [
+          2.0,
+          1.0,
+          3.0,
+          3.0,
+          2.0
+        ],
+        [
+          0.5,
+          0.3333,
+          1.0,
+          1.0,
+          0.5
+        ],
+        [
+          0.3333,
+          0.3333,
+          1.0,
+          1.0,
+          0.5
+        ],
+        [
+          1.0,
+          0.5,
+          2.0,
+          2.0,
+          1.0
+        ]
+      ],
+      "products": [
+        {
+          "id": "byd-dolphin-mini",
+          "categoryId": "veiculos",
+          "name": "BYD Dolphin Mini",
+          "model": "2026",
+          "manufacturer": "BYD",
+          "profile": "Compacto urbano",
+          "description": "Elétrico compacto de entrada para uso na cidade.",
+          "specs": "Bateria 38 kWh · 6 airbags",
+          "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/byd-dolphin-mini.png",
+          "values": {
+            "c1": 280.0,
+            "c2": 119990.0,
+            "c3": 22.0,
+            "c4": 4800.0,
+            "c5": 4.0
+          }
+        },
+        {
+          "id": "byd-dolphin",
+          "categoryId": "veiculos",
+          "name": "BYD Dolphin",
+          "model": "GS 2026",
+          "manufacturer": "BYD",
+          "profile": "Equilíbrio",
+          "description": "Hatch elétrico com mais autonomia e espaço.",
+          "specs": "Bateria 44,9 kWh · 6 airbags",
+          "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/byd-dolphin.png",
+          "values": {
+            "c1": 291.0,
+            "c2": 149990.0,
+            "c3": 30.0,
+            "c4": 5800.0,
+            "c5": 5.0
+          }
+        },
+        {
+          "id": "byd-song-pro-dmi",
+          "categoryId": "veiculos",
+          "name": "BYD Song Pro DM-i",
+          "model": "GL 2027",
+          "manufacturer": "BYD",
+          "profile": "Híbrido plug-in",
+          "description": "SUV híbrido plug-in flex: anda no elétrico e no motor a combustão.",
+          "specs": "Híbrido plug-in · recarga só AC 6,6 kW",
+          "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/byd-song-pro-dmi.png",
+          "values": {
+            "c1": 57.0,
+            "c2": 176990.0,
+            "c3": 100.0,
+            "c4": 6900.0,
+            "c5": 8.0
+          }
+        },
+        {
+          "id": "gwm-ora-03",
+          "categoryId": "veiculos",
+          "name": "GWM Ora 03",
+          "model": "BEV58 2026",
+          "manufacturer": "GWM",
+          "profile": "Tecnologia e segurança",
+          "description": "Elétrico com assistências de condução nível 2+.",
+          "specs": "Bateria 58 kWh · 7 airbags · ADAS 2+",
+          "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/gwm-ora-03.png",
+          "values": {
+            "c1": 315.0,
+            "c2": 149990.0,
+            "c3": 35.0,
+            "c4": 5800.0,
+            "c5": 9.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "nuvem",
+      "name": "Provedores de Nuvem",
+      "description": "Infraestrutura B2B",
+      "icon": "☁️",
+      "iconUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/categoria-nuvem.png",
+      "criteria": [
+        {
+          "id": "c1",
+          "name": "Custo da instância",
+          "type": "COST",
+          "unit": "USD/h"
+        },
+        {
+          "id": "c2",
+          "name": "Disponibilidade (SLA)",
+          "type": "BENEFIT",
+          "unit": "%"
+        },
+        {
+          "id": "c3",
+          "name": "Latência média",
+          "type": "COST",
+          "unit": "ms"
+        },
+        {
+          "id": "c4",
+          "name": "Ecossistema e suporte",
+          "type": "BENEFIT",
+          "unit": "nota"
+        },
+        {
+          "id": "c5",
+          "name": "Desempenho de disco",
+          "type": "BENEFIT",
+          "unit": "IOPS"
+        }
+      ],
+      "defaultPairwiseMatrix": [
+        [
+          1.0,
+          0.5,
+          2.0,
+          3.0,
+          2.0
+        ],
+        [
+          2.0,
+          1.0,
+          3.0,
+          4.0,
+          3.0
+        ],
+        [
+          0.5,
+          0.3333,
+          1.0,
+          2.0,
+          1.0
+        ],
+        [
+          0.3333,
+          0.25,
+          0.5,
+          1.0,
+          0.5
+        ],
+        [
+          0.5,
+          0.3333,
+          1.0,
+          2.0,
+          1.0
+        ]
+      ],
+      "products": [
+        {
+          "id": "aws-ec2-m7i-large",
+          "categoryId": "nuvem",
+          "name": "AWS EC2",
+          "model": "m7i.large",
+          "manufacturer": "Amazon Web Services",
+          "profile": "Líder de mercado",
+          "description": "Maior ecossistema de serviços de nuvem.",
+          "specs": "2 vCPU · 8 GB · disco gp3 100 GB",
+          "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/aws-ec2-m7i-large.png",
+          "values": {
+            "c1": 0.1008,
+            "c2": 99.5,
+            "c3": 12.0,
+            "c4": 10.0,
+            "c5": 3000.0
+          }
+        },
+        {
+          "id": "azure-vm-d2s-v5",
+          "categoryId": "nuvem",
+          "name": "Azure VM",
+          "model": "D2s v5",
+          "manufacturer": "Microsoft",
+          "profile": "Integração corporativa",
+          "description": "Forte integração com produtos Microsoft.",
+          "specs": "2 vCPU · 8 GB · Premium SSD v2 100 GB",
+          "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/azure-vm-d2s-v5.png",
+          "values": {
+            "c1": 0.096,
+            "c2": 99.9,
+            "c3": 14.0,
+            "c4": 9.0,
+            "c5": 3000.0
+          }
+        },
+        {
+          "id": "gcp-n2-standard-2",
+          "categoryId": "nuvem",
+          "name": "Google Compute Engine",
+          "model": "n2-standard-2",
+          "manufacturer": "Google Cloud",
+          "profile": "Dados e IA",
+          "description": "Destaque em dados, análise e IA.",
+          "specs": "2 vCPU · 8 GB · Hyperdisk Balanced 100 GB",
+          "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/gcp-n2-standard-2.png",
+          "values": {
+            "c1": 0.0971,
+            "c2": 99.9,
+            "c3": 13.0,
+            "c4": 8.0,
+            "c5": 3600.0
+          }
+        },
+        {
+          "id": "oci-e5-flex",
+          "categoryId": "nuvem",
+          "name": "OCI Compute",
+          "model": "VM.Standard.E5.Flex",
+          "manufacturer": "Oracle",
+          "profile": "Custo-benefício",
+          "description": "Preço baixo e disco rápido.",
+          "specs": "1 OCPU (2 vCPU) · 12 GB · Balanced 100 GB",
+          "imageUrl": "https://raw.githubusercontent.com/eliezersilva1994-eng/ahp-topsis-app/main/api/img/oci-e5-flex.png",
+          "values": {
+            "c1": 0.056,
+            "c2": 99.95,
+            "c3": 15.0,
+            "c4": 7.0,
+            "c5": 6000.0
           }
         }
       ]

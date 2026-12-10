@@ -21,6 +21,7 @@ fun CategoriesScreen(
     categories: List<Category>,
     isLoading: Boolean,
     hasError: Boolean,
+    onRetry: () -> Unit = {},
     onCategoryClick: (String) -> Unit,
     onHistoryClick: () -> Unit,
     onSettingsClick: () -> Unit,
@@ -169,11 +170,26 @@ fun CategoriesScreen(
                         )
                     ) {
 
-                        Text(
-                            text = "Não foi possível carregar as categorias.",
-                            modifier = Modifier.padding(16.dp),
-                            color = MaterialTheme.colorScheme.error
-                        )
+                        Column(
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+
+                            Text(
+                                text = "Não foi possível carregar as categorias. Verifique a internet.",
+                                color = MaterialTheme.colorScheme.error
+                            )
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Button(
+                                onClick = onRetry,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Primary
+                                )
+                            ) {
+                                Text("Tentar de novo")
+                            }
+                        }
                     }
                 }
 
